@@ -20,12 +20,14 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.1.13",
     "@nestjs/core": "^11.1.13",
     "@nestjs/microservices": "^11.1.13",
     "@nestjs/platform-express": "^11.1.13",
     "amqp-connection-manager": "^5.0.0",
     "amqplib": "^0.10.9",
+    "bullmq": "^5.70.0",
     "dotenv": "^17.3.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",

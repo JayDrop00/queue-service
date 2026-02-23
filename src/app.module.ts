@@ -2,9 +2,21 @@ import { Module } from '@nestjs/common';
 import { QueueTcpController } from './app.controller';
 import { QueueService } from './app.service';
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import { BullModule } from '@nestjs/bullmq';
+import { TransactionsProcessor } from './queue.processor';
 
 @Module({
   imports: [
+    BullModule.forRoot({
+      connection: {
+        host: 'localhost',
+        port: 6379,
+      },
+    }),
+    BullModule.registerQueue({
+      name: 'transactions',
+    }),
+
     ClientsModule.register([
       {
         name: 'TRANSACTION_SERVICE',
@@ -17,6 +29,6 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
     ]),
   ],
   controllers: [QueueTcpController],
-  providers: [QueueService],
+  providers: [QueueService, TransactionsProcessor],
 })
 export class AppModule {}

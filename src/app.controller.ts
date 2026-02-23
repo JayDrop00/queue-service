@@ -13,7 +13,6 @@ export class QueueTcpController {
     this.logger.log(
       `TCP received process_transaction: ${JSON.stringify(data)}`,
     );
-
     return this.queueService.enqueue(data);
   }
 

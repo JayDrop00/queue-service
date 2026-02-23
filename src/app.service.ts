@@ -1,38 +1,27 @@
+import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import { Queue } from 'bullmq';
 
 @Injectable()
 export class QueueService {
   private readonly logger = new Logger(QueueService.name);
 
   constructor(
-    @Inject('TRANSACTION_SERVICE') private txClient: ClientProxy,
+    @InjectQueue('transactions') private transactionsQueue: Queue,
   ) {}
 
-  // Removed OnModuleInit since no RabbitMQ connection
-
-  // Simulate queue by just forwarding immediately
   async enqueue(data: any) {
     this.logger.log(`Enqueuing transaction: ${JSON.stringify(data)}`);
 
-    const pattern = data.type?.toLowerCase() || 'process_transaction';
+    const job = await this.transactionsQueue.add(
+      'transaction_job', // Job name
+      data,              // Job data
+      { attempts: 5, backoff: 20000 }, // Retry options
+    );
 
-    this.logger.log(`Sending to Transaction Service with pattern "${pattern}"`);
-
-    return new Promise((resolve, reject) => {
-      this.txClient.send(pattern, {
-        userId: data.userId,
-        amount: data.amount,
-      }).subscribe({
-        next: (res) => {
-          this.logger.log(`Transaction executed: ${JSON.stringify(res)}`);
-          resolve({ status: 'EXECUTED', response: res });
-        },
-        error: (err) => {
-          this.logger.error('Transaction failed', err);
-          reject(err);
-        },
-      });
-    });
+    this.logger.log(`Job added with ID: ${job.id}`);
+    return { status: 'ENQUEUED', jobId: job.id };
   }
 }
+
