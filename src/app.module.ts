@@ -4,9 +4,15 @@ import { QueueService } from './app.service';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { BullModule } from '@nestjs/bullmq';
 import { TransactionsProcessor } from './queue.processor';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+
     BullModule.forRoot({
       connection: {
         host: 'localhost',
