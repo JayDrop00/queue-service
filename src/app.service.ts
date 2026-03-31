@@ -1,27 +1,27 @@
+import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, Logger, Inject } from '@nestjs/common';
-import { ClientProxy } from '@nestjs/microservices';
 import { Queue } from 'bullmq';
+import { PinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class QueueService {
-  private readonly logger = new Logger(QueueService.name);
-
   constructor(
     @InjectQueue('transactions') private transactionsQueue: Queue,
-  ) {}
+    private readonly logger: PinoLogger,
+  ) {
+    this.logger.setContext(QueueService.name);
+  }
 
   async enqueue(data: any) {
-    this.logger.log(`Enqueuing transaction: ${JSON.stringify(data)}`);
+    this.logger.info({ data }, 'Enqueuing transaction');
 
     const job = await this.transactionsQueue.add(
-      'transaction_job', // Job name
-      data,              // Job data
-      { attempts: 5, backoff: 20000 }, // Retry options
+      'transaction_job', 
+      data,              
+      { attempts: 5, backoff: 20000 }
     );
 
-    this.logger.log(`Job added with ID: ${job.id}`);
+    this.logger.info({ jobId: job.id }, 'Job added to queue');
     return { status: 'ENQUEUED', jobId: job.id };
   }
 }
-
